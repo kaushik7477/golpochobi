@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cherished Memories | Golpo Chobi</title>
+    <link rel="stylesheet" href="/assets/memories.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Unique styles for client profile */
+        .profile-container {
+            display: none; /* Hidden until authenticated and unlocked */
+        }
+        
+        .whatsapp-link {
+            color: #25D366;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            font-size: 15px;
+            transition: opacity 0.3s;
+        }
+        .whatsapp-link:hover {
+            opacity: 0.8;
+        }
+
+        .share-btn {
+            background: #fff;
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-family: 'Cinzel', serif;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .share-btn:hover {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.08);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!-- GATEWAY 1: HARD LOCK SCREEN                -->
+    <!-- ========================================== -->
+    <div class="gate-screen" id="hard-lock-gate" style="display: none;">
+        <div class="lock-card glass-card">
+            <div class="lock-icon-wrapper">
+                <i class="fa-solid fa-lock-open" style="display:none;" id="unlocked-icon"></i>
+                <i class="fa-solid fa-lock" id="locked-icon"></i>
+            </div>
+            <h2 class="font-cinzel" style="font-size: 20px; margin-bottom: 15px; color: var(--text-dark);">Profile Locked</h2>
+            <p style="color: var(--text-muted); font-size: 14.5px; line-height: 1.6; margin-bottom: 20px;">
+                This memories page has been locked by the administrator. Please contact Golpo Chobi studio to restore access.
+            </p>
+            <a href="https://wa.me/919007900800" target="_blank" class="whatsapp-link">
+                <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> Contact via WhatsApp
+            </a>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- GATEWAY 2: PASSWORD/PIN GATEWAY            -->
+    <!-- ========================================== -->
+    <div class="gate-screen" id="pin-lock-gate" style="display: none;">
+        <div class="lock-card glass-card">
+            <div class="lock-icon-wrapper">
+                <i class="fa-solid fa-key"></i>
+            </div>
+            <h2 class="font-cinzel" style="font-size: 18px; margin-bottom: 8px; color: var(--text-dark);" id="pin-prompt-title">Protected Memories</h2>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 24px;">Enter the 4-digit security PIN to unlock this gallery.</p>
+            
+            <div class="pin-pad-container">
+                <div class="pin-display" id="pin-display">
+                    <span class="pin-dot"></span>
+                    <span class="pin-dot"></span>
+                    <span class="pin-dot"></span>
+                    <span class="pin-dot"></span>
+                </div>
+                
+                <div class="pin-keyboard">
+                    <button class="pin-key" onclick="pressPin('1')">1</button>
+                    <button class="pin-key" onclick="pressPin('2')">2</button>
+                    <button class="pin-key" onclick="pressPin('3')">3</button>
+                    <button class="pin-key" onclick="pressPin('4')">4</button>
+                    <button class="pin-key" onclick="pressPin('5')">5</button>
+                    <button class="pin-key" onclick="pressPin('6')">6</button>
+                    <button class="pin-key" onclick="pressPin('7')">7</button>
+                    <button class="pin-key" onclick="pressPin('8')">8</button>
+                    <button class="pin-key" onclick="pressPin('9')">9</button>
+                    <button class="pin-key" onclick="clearPin()"><i class="fa-solid fa-delete-left" style="font-size: 16px;"></i></button>
+                    <button class="pin-key" onclick="pressPin('0')">0</button>
+                    <button class="pin-key" style="font-size: 11px; font-family:'Cinzel',serif; font-weight:600; color:var(--gold-dark);" onclick="submitPin()">OK</button>
+                </div>
+                <p id="pin-error-msg" style="color: #ff4444; font-size: 12px; height: 15px; margin-top: 10px; font-weight: 500;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- GATEWAY 3: INTRO PLAY AUDIO OVERLAY        -->
+    <!-- ========================================== -->
+    <div class="intro-overlay" id="intro-music-gate" style="display: none;">
+        <img src="/media/flower png/flower7.png" alt="" style="width: 150px; margin-bottom: 20px; opacity: 0.8;">
+        <h2 class="font-cinzel" style="font-size: 2.2rem; color: var(--text-dark); margin-bottom: 12px;" id="intro-client-name">Memories Await</h2>
+        <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.3rem; color: var(--gold-dark); margin-bottom: 35px; max-width: 400px;">
+            Step inside to unlock your cinematic moments and ambient track.
+        </p>
+        <button class="gold-button" onclick="unlockAudioAndStart()">
+            <i class="fa-solid fa-play"></i> Unlock Memories & Play Music
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- FLOATING VINYL PLAYER                      -->
+    <!-- ========================================== -->
+    <div class="vinyl-player-container" id="vinyl-controller" style="display: none;" onclick="toggleAudioPlayback()">
+        <div class="vinyl-disc">
+            <div class="vinyl-center"></div>
+        </div>
+        <span class="vinyl-track-info" id="vinyl-status">Ambient Music</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN CLIENT PROFILE CONTENT                -->
+    <!-- ========================================== -->
+    <div class="profile-container" id="main-profile-content">
+        
+        <!-- Section 1: Hero Canvas Cover -->
+        <section class="hero-canvas" id="profile-hero-section">
+            <div class="hero-welcome-card glass-card">
+                <img src="/media/flower png/flower5.png" alt="" style="width: 60px; margin-bottom: 15px; filter: brightness(0) invert(1);">
+                <h1 id="welcome-title">Welcome</h1>
+                <p id="welcome-message"></p>
+            </div>
+        </section>
+
+        <!-- Section 2: Cinematic Video Highlight -->
+        <section class="cinematic-video-section" id="profile-video-section" style="display: none;">
+            <div class="premium-container">
+                <div class="section-header" style="margin-bottom: 40px;">
+                    <span class="subtitle" style="color: var(--gold-light);">Cinematic Reel</span>
+                    <h2 style="color: #fff;">Highlight Movie</h2>
+                </div>
+                <div class="video-frame-wrapper">
+                    <iframe id="youtube-player" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Social Amplification Share Links -->
+        <section class="share-section">
+            <div class="premium-container">
+                <div class="share-title">Share These Moments</div>
+                <div class="share-links">
+                    <button class="share-btn" onclick="copyProfileLink()">
+                        <i class="fa-regular fa-copy"></i> Copy Link
+                    </button>
+                    <button class="share-btn" onclick="shareOnWhatsApp()">
+                        <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                    </button>
+                    <button class="share-btn" onclick="shareOnFacebook()">
+                        <i class="fa-brands fa-facebook-f"></i> Facebook
+                    </button>
+                    <button class="share-btn" onclick="shareOnInstagram()">
+                        <i class="fa-brands fa-instagram"></i> Instagram
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: The Gallery Grid - "Moments We Captured" -->
+        <section class="gallery-section">
+            <div class="premium-container">
+                <div class="section-header">
+                    <span class="subtitle">Our Lenses, Your Love</span>
+                    <h2>Moments We Captured</h2>
+                </div>
+                <div class="masonry-grid" id="gallery-masonry-grid">
+                    <!-- Dynamic images injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Interactive Virtual Guestbook -->
+        <section class="guestbook-section">
+            <!-- Floral decor overlay -->
+            <img src="/media/flower png/flower5.png" alt="" class="floral-decor" style="bottom: 10px; right: 10px; width: 180px; opacity: 0.08;">
+            
+            <div class="premium-container">
+                <div class="section-header">
+                    <span class="subtitle">Virtual Guestbook</span>
+                    <h2>Leave Your Blessings</h2>
+                </div>
+                <div class="guestbook-grid">
+                    <!-- Left Column: Submit Form -->
+                    <div class="glass-card">
+                        <h3 class="font-cinzel" style="font-size: 16px; margin-bottom: 20px; color: var(--gold-dark); border-bottom: 1px solid rgba(212, 175, 55, 0.15); padding-bottom: 10px;">
+                            Write a Wish
+                        </h3>
+                        <form id="guestbook-form" onsubmit="submitGuestbookWish(event)">
+                            <div class="form-input-group">
+                                <label for="guest-name">Your Name</label>
+                                <input type="text" id="guest-name" placeholder="e.g. Rahul Sharma" required>
+                            </div>
+                            <div class="form-input-group">
+                                <label for="guest-message">Your Message / Blessing</label>
+                                <textarea id="guest-message" rows="5" placeholder="May your love shine brighter with each passing year..." required></textarea>
+                            </div>
+                            <button type="submit" class="gold-button" id="submit-wish-btn" style="width: 100%;">
+                                <i class="fa-regular fa-paper-plane"></i> Send Wish
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right Column: Scroll Wall -->
+                    <div>
+                        <div class="wishes-wall" id="wishes-scroll-wall">
+                            <!-- Dynamic guestbook messages will slide in here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Standard Footer -->
+        <footer style="background-color: #0E0E0E; color: rgba(255,255,255,0.6); padding: 50px 0; text-align: center; border-top: 1px solid var(--gold-dark);">
+            <div class="premium-container">
+                <img src="/media/LOGO.png" alt="Golpo Chobi" style="height: 38px; margin-bottom: 15px;">
+                <p style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:16px; color:var(--gold-light); margin-bottom: 15px;">Capturing tales, painting pictures.</p>
+                <p style="font-size: 11px; opacity: 0.5;">&copy; 2026 Golpo Chobi. All rights reserved.</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- GALLERY LIGHTBOX CAROUSEL                  -->
+    <!-- ========================================== -->
+    <div class="lightbox-modal" id="gallery-lightbox">
+        <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+        <button class="lightbox-btn lightbox-btn-prev" onclick="navigateLightbox(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="lightbox-content-wrapper" id="lightbox-touch-area">
+            <img class="lightbox-img" id="lightbox-img-element" src="" alt="Lightbox image">
+        </div>
+        <button class="lightbox-btn lightbox-btn-next" onclick="navigateLightbox(1)"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <!-- Script Operations -->
+    <script>
+        // Parse Client ID from URL Path `/memories/:clientId`
+        const pathParts = window.location.pathname.split('/');
+        const clientId = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
+
+        let profileData = null;
+        let audioObject = null;
+        let isAudioPlaying = false;
+        let galleryUrls = [];
+        let activeGalleryIndex = 0;
+        let pinEntry = "";
+
+        // Setup Scroll Reveal Observer
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        // Load profile configurations on start
+        window.addEventListener('DOMContentLoaded', fetchProfileDetails);
+
+        async function fetchProfileDetails() {
+            try {
+                const res = await fetch(`/api/client-profiles/${clientId}`);
+                if (res.status === 404) {
+                    alert("Client memories gallery not found.");
+                    window.location.href = '/memories-portal';
+                    return;
+                }
+                const data = await res.json();
+
+                if (data.isLocked) {
+                    // Gateway A: Hard Lock active
+                    document.getElementById('hard-lock-gate').style.display = 'flex';
+                    return;
+                }
+
+                if (data.isPasswordProtected) {
+                    // Gateway B: Password protected
+                    document.getElementById('pin-prompt-title').innerText = `${data.name}'s Memories`;
+                    document.getElementById('pin-lock-gate').style.display = 'flex';
+                    return;
+                }
+
+                // Public: Render directly
+                setupProfilePage(data);
+
+            } catch (err) {
+                console.error("Error loading memories profile:", err);
+                alert("An error occurred during verification. Please reload the page.");
+            }
+        }
+
+        // Handle PIN Entry
+        function pressPin(num) {
+            if (pinEntry.length < 4) {
+                pinEntry += num;
+                updatePinDots();
+                document.getElementById('pin-error-msg').innerText = "";
+            }
+        }
+
+        function clearPin() {
+            if (pinEntry.length > 0) {
+                pinEntry = pinEntry.slice(0, -1);
+                updatePinDots();
+            }
+        }
+
+        function updatePinDots() {
+            const dots = document.querySelectorAll('#pin-display .pin-dot');
+            dots.forEach((dot, idx) => {
+                if (idx < pinEntry.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled');
+                }
+            });
+        }
+
+        async function submitPin() {
+            if (pinEntry.length !== 4) {
+                document.getElementById('pin-error-msg').innerText = "Please enter a 4-digit PIN.";
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/client-profiles/${clientId}/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: pinEntry })
+                });
+
+                if (res.status === 401) {
+                    // Flash error and clear
+                    document.getElementById('pin-error-msg').innerText = "Incorrect PIN code. Try again.";
+                    pinEntry = "";
+                    updatePinDots();
+                    return;
+                }
+
+                const data = await res.json();
+                
+                // Hide gate and load profile
+                document.getElementById('pin-lock-gate').style.display = 'none';
+                setupProfilePage(data);
+
+            } catch (err) {
+                console.error("PIN verification failed:", err);
+                document.getElementById('pin-error-msg').innerText = "Error verifying PIN.";
+            }
+        }
+
+        // Setup Page Elements
+        function setupProfilePage(data) {
+            profileData = data;
+
+            // Welcome Text
+            document.getElementById('welcome-title').innerText = `Welcome to the Memories of ${data.name}`;
+            document.getElementById('welcome-message').innerText = data.welcomeText;
+            document.getElementById('profile-hero-section').style.backgroundImage = `url(${data.heroImage.url})`;
+
+            // Youtube Embed Setup
+            const embedUrl = getYouTubeEmbedUrl(data.youtubeUrl);
+            if (embedUrl) {
+                const ytPlayer = document.getElementById('youtube-player');
+                ytPlayer.src = embedUrl;
+                document.getElementById('profile-video-section').style.display = 'block';
+            }
+
+            // Masonry Gallery Setup
+            const masonry = document.getElementById('gallery-masonry-grid');
+            if (data.gallery && data.gallery.length > 0) {
+                galleryUrls = data.gallery.map(img => img.url);
+                masonry.innerHTML = data.gallery.map((img, idx) => `
+                    <div class="masonry-item reveal-on-scroll" onclick="openLightbox(${idx})">
+                        <img src="${img.url}" alt="Memory Captured">
+                    </div>
+                `).join('');
+            } else {
+                masonry.innerHTML = '<p style="grid-column: 1/-1; text-align:center; padding: 40px; color: var(--text-muted); font-style:italic;">No moments captured in the gallery yet.</p>';
+            }
+
+            // Setup Guestbook wishes
+            fetchGuestbookWishes();
+
+            // Setup Audio player if track exists
+            if (data.audioTrack && data.audioTrack.url) {
+                audioObject = new Audio(data.audioTrack.url);
+                audioObject.loop = true;
+                
+                // Show intro gate bypass to comply with browser playback policies
+                document.getElementById('intro-client-name').innerText = `${data.name}'s Memories`;
+                document.getElementById('intro-music-gate').style.display = 'flex';
+            } else {
+                // Show profile directly
+                revealMainPage();
+            }
+        }
+
+        function revealMainPage() {
+            document.getElementById('main-profile-content').style.display = 'block';
+            
+            // Set up scroll reveals
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => scrollObserver.observe(el));
+            
+            // Force first sections scroll triggers
+            setTimeout(() => {
+                document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < window.innerHeight) {
+                        el.classList.add('revealed');
+                    }
+                });
+            }, 200);
+        }
+
+        // Audio Bypass Actions
+        function unlockAudioAndStart() {
+            document.getElementById('intro-music-gate').style.display = 'none';
+            revealMainPage();
+
+            if (audioObject) {
+                audioObject.play().then(() => {
+                    isAudioPlaying = true;
+                    const ctrl = document.getElementById('vinyl-controller');
+                    ctrl.style.display = 'flex';
+                    ctrl.classList.add('playing');
+                    document.getElementById('vinyl-status').innerText = "Playing Music";
+                }).catch(err => {
+                    console.warn("Autoplay block was not fully bypassed:", err);
+                    // Still show player so they can press it manually
+                    const ctrl = document.getElementById('vinyl-controller');
+                    ctrl.style.display = 'flex';
+                    document.getElementById('vinyl-status').innerText = "Play Music";
+                });
+            }
+        }
+
+        function toggleAudioPlayback() {
+            if (!audioObject) return;
+
+            const ctrl = document.getElementById('vinyl-controller');
+            if (isAudioPlaying) {
+                audioObject.pause();
+                isAudioPlaying = false;
+                ctrl.classList.remove('playing');
+                document.getElementById('vinyl-status').innerText = "Paused";
+            } else {
+                audioObject.play();
+                isAudioPlaying = true;
+                ctrl.classList.add('playing');
+                document.getElementById('vinyl-status').innerText = "Playing Music";
+            }
+        }
+
+        // Helper to convert youtube URLs to embed paths
+        function getYouTubeEmbedUrl(url) {
+            if (!url) return null;
+            let videoId = "";
+            try {
+                if (url.includes('youtube.com/watch')) {
+                    const urlParams = new URLSearchParams(new URL(url).search);
+                    videoId = urlParams.get('v');
+                } else if (url.includes('youtu.be/')) {
+                    videoId = url.split('youtu.be/')[1].split('?')[0];
+                } else if (url.includes('youtube.com/embed/')) {
+                    videoId = url.split('youtube.com/embed/')[1].split('?')[0];
+                } else {
+                    videoId = url;
+                }
+                return videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=0&mute=1&enablejsapi=1&rel=0` : null;
+            } catch (e) {
+                console.warn("Failed to parse YouTube link:", url);
+                return null;
+            }
+        }
+
+        // Lightbox Gallery Carousel
+        function openLightbox(index) {
+            activeGalleryIndex = index;
+            document.getElementById('lightbox-img-element').src = galleryUrls[activeGalleryIndex];
+            document.getElementById('gallery-lightbox').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('gallery-lightbox').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        function navigateLightbox(direction) {
+            activeGalleryIndex = (activeGalleryIndex + direction + galleryUrls.length) % galleryUrls.length;
+            document.getElementById('lightbox-img-element').src = galleryUrls[activeGalleryIndex];
+        }
+
+        // Lightbox Touch Swipe controls
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const lightboxArea = document.getElementById('lightbox-touch-area');
+
+        lightboxArea.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        lightboxArea.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            if (touchEndX < touchStartX - 50) {
+                navigateLightbox(1); // Swipe left -> next
+            } else if (touchEndX > touchStartX + 50) {
+                navigateLightbox(-1); // Swipe right -> prev
+            }
+        }, { passive: true });
+
+        // Keyboard navigation for Lightbox
+        window.addEventListener('keydown', e => {
+            const lightbox = document.getElementById('gallery-lightbox');
+            if (lightbox.style.display === 'flex') {
+                if (e.key === 'ArrowRight') navigateLightbox(1);
+                if (e.key === 'ArrowLeft') navigateLightbox(-1);
+                if (e.key === 'Escape') closeLightbox();
+            }
+        });
+
+        // Guestbook logic
+        async function fetchGuestbookWishes() {
+            const wall = document.getElementById('wishes-scroll-wall');
+            wall.innerHTML = '<div style="text-align:center; padding:20px; color:var(--gold-dark);"><i class="fa-solid fa-spinner fa-spin"></i> Loading messages...</div>';
+
+            try {
+                const res = await fetch(`/api/client-profiles/${clientId}/guestbook`);
+                const messages = await res.json();
+
+                if (!messages || messages.length === 0) {
+                    wall.innerHTML = '<p style="text-align:center; padding:40px; color:var(--text-muted); font-style:italic;">No blessings written yet. Be the first to leave a wish!</p>';
+                    return;
+                }
+
+                wall.innerHTML = messages.map((m, idx) => {
+                    const dateStr = new Date(m.createdAt).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                    return `
+                        <div class="wish-card" style="animation-delay: ${idx * 0.1}s">
+                            <div class="wish-header">
+                                <span class="wish-author">${m.name}</span>
+                                <span class="wish-date">${dateStr}</span>
+                            </div>
+                            <p class="wish-text">"${m.message}"</p>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                console.error("Failed to load wishes:", err);
+                wall.innerHTML = '<p style="text-align:center; padding:20px; color:red;">Error loading guestbook wishes.</p>';
+            }
+        }
+
+        async function submitGuestbookWish(event) {
+            event.preventDefault();
+            const btn = document.getElementById('submit-wish-btn');
+            const nameInput = document.getElementById('guest-name');
+            const msgInput = document.getElementById('guest-message');
+
+            const payload = {
+                name: nameInput.value.trim(),
+                message: msgInput.value.trim()
+            };
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+
+            try {
+                const res = await fetch(`/api/client-profiles/${clientId}/guestbook`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    nameInput.value = "";
+                    msgInput.value = "";
+                    // Reload list
+                    await fetchGuestbookWishes();
+                } else {
+                    const errData = await res.json();
+                    alert("Submission failed: " + (errData.error || "Server error"));
+                }
+            } catch (e) {
+                console.error("Submit wish error:", e);
+                alert("Error sending wish. Please try again.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-regular fa-paper-plane"></i> Send Wish';
+            }
+        }
+
+        // Social Shares
+        function copyProfileLink() {
+            const temp = document.createElement('input');
+            temp.value = window.location.href;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            alert("Memories profile link copied to clipboard!");
+        }
+
+        function shareOnWhatsApp() {
+            const text = encodeURIComponent(`Take a look at the beautiful event memories page on Golpo Chobi: ${window.location.href}`);
+            window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+        }
+
+        function shareOnFacebook() {
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank');
+        }
+
+        function shareOnInstagram() {
+            // Instagram doesn't support direct URL sharing link, link to page in clipboard
+            copyProfileLink();
+            alert("Instagram share: Profile link copied! Paste it into your Instagram Direct Message or bio.");
+        }
+    </script>
+</body>
+</html>

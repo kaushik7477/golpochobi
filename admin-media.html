@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Management - Golpochobi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #EFBF04;
+            --bg: #fffff4;
+            --card: #ffffff;
+            --text: #333333;
+            --danger: #f44336;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 5%;
+        }
+        h1 { border-bottom: 4px solid var(--primary); display: inline-block; margin-bottom: 40px; }
+        .section-card {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .upload-form { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; }
+        .form-group { display: flex; flexDirection: column; gap: 8px; }
+        input, select, button {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+        button:hover { opacity: 0.9; }
+        button.delete { background: var(--danger); }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .media-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 200px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .media-item img, .media-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .media-item .info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .media-item .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+        }
+        .loading { opacity: 0.5; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <h1>Media Management</h1>
+    
+    <div class="section-card">
+        <h3>Upload New Media</h3>
+        <form id="uploadForm" class="upload-form">
+            <div class="form-group">
+                <label>Section</label>
+                <select id="sectionSelect" required onchange="updatePlaces()">
+                    <option value="moments">Moments (Max 10)</option>
+                    <option value="welcome">Welcome Image</option>
+                    <option value="packages">Our Packages</option>
+                    <option value="hero_video">Hero Video</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Place/Position</label>
+                <select id="placeSelect" required></select>
+            </div>
+            <div class="form-group">
+                <label>File (Image/Video)</label>
+                <input type="file" id="fileInput" required accept="image/*,video/*">
+            </div>
+            <button type="submit" id="submitBtn">Upload to Cloudinary</button>
+        </form>
+    </div>
+
+    <div id="mediaDisplay"></div>
+
+    <script>
+        const sections = {
+            moments: Array.from({length: 10}, (_, i) => `place${i+1}`),
+            welcome: ['main'],
+            packages: ['main'],
+            hero_video: ['main']
+        };
+
+        function updatePlaces() {
+            const section = document.getElementById('sectionSelect').value;
+            const placeSelect = document.getElementById('placeSelect');
+            placeSelect.innerHTML = sections[section].map(p => `<option value="${p}">${p}</option>`).join('');
+        }
+
+        async function fetchMedia() {
+            const res = await fetch('/api/media/all');
+            const data = await res.json();
+            renderMedia(data);
+        }
+
+        function renderMedia(items) {
+            const container = document.getElementById('mediaDisplay');
+            const grouped = items.reduce((acc, item) => {
+                acc[item.section] = acc[item.section] || [];
+                acc[item.section].push(item);
+                return acc;
+            }, {});
+
+            container.innerHTML = Object.entries(grouped).map(([section, mediaItems]) => `
+                <div class="section-card">
+                    <h3>${section.toUpperCase()}</h3>
+                    <div class="grid">
+                        ${mediaItems.map(item => `
+                            <div class="media-item">
+                                ${item.resource_type === 'video' 
+                                    ? `<video src="${item.url}" muted loop autoplay></video>` 
+                                    : `<img src="${item.url}" alt="">`}
+                                <div class="info">${item.place}</div>
+                                <button class="delete-btn" onclick="deleteMedia('${item._id}')">X</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('uploadForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const formData = new FormData();
+            formData.append('section', document.getElementById('sectionSelect').value);
+            formData.append('place', document.getElementById('placeSelect').value);
+            formData.append('file', document.getElementById('fileInput').files[0]);
+
+            btn.innerText = 'Uploading...';
+            btn.classList.add('loading');
+
+            try {
+                const res = await fetch('/api/media/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.error) alert('Error: ' + data.error);
+                else {
+                    alert('Success!');
+                    fetchMedia();
+                }
+            } catch (err) {
+                alert('Upload failed: ' + err.message);
+            } finally {
+                btn.innerText = 'Upload to Cloudinary';
+                btn.classList.remove('loading');
+            }
+        };
+
+        async function deleteMedia(id) {
+            if (!confirm('Are you sure?')) return;
+            await fetch(`/api/media/${id}`, { method: 'DELETE' });
+            fetchMedia();
+        }
+
+        updatePlaces();
+        fetchMedia();
+    </script>
+</body>
+</html>

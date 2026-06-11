@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Memories Portal | Golpo Chobi</title>
+    <link rel="stylesheet" href="/assets/memories.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html5-qrcode library for QR Code scanning -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- jsQR library for robust local file scanning -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <style>
+        /* Extra custom styling for portal layout */
+        .portal-hero {
+            padding: 120px 0 60px;
+            text-align: center;
+            position: relative;
+        }
+        .portal-hero h1 {
+            font-size: 3.5rem;
+            letter-spacing: 2px;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .portal-hero p.subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            color: var(--gold-dark);
+            margin-bottom: 40px;
+        }
+        .scanner-choices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        @media(max-width: 576px) {
+            .scanner-choices {
+                grid-template-columns: 1fr;
+            }
+        }
+        .scanner-choice-card {
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-align: center;
+        }
+        .scanner-choice-card:hover {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.08);
+            transform: translateY(-2px);
+        }
+        .scanner-choice-card i {
+            font-size: 28px;
+            color: var(--gold-dark);
+        }
+        .scanner-choice-card span {
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .camera-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+        .file-upload-container {
+            display: none;
+            width: 100%;
+        }
+        .portal-footer {
+            background-color: #121212;
+            color: rgba(255,255,255,0.7);
+            padding: 60px 0;
+            text-align: center;
+            border-top: 2px solid var(--gold-dark);
+            margin-top: 120px;
+            position: relative;
+            z-index: 5;
+        }
+        .portal-footer h3 {
+            font-family: 'Cinzel', serif;
+            color: #fff;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+        .portal-footer p {
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .portal-footer .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 24px 0;
+        }
+        .portal-footer .social-icons a {
+            color: var(--gold-light);
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+        .portal-footer .social-icons a:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floral overlays -->
+    <img src="/media/flower png/flower2.png" alt="" class="floral-decor floral-decor-top-right">
+    <img src="/media/flower png/flower5.png" alt="" class="floral-decor floral-decor-bottom-left">
+
+    <!-- Header & Navbar -->
+    <header class="portal-header">
+        <div class="premium-container portal-nav">
+            <a href="/" class="portal-logo">
+                <img src="/media/LOGO.png" alt="Golpo Chobi Logo">
+            </a>
+            <button class="gold-button" onclick="openScannerModal()" id="scan-qr-btn">
+                <i class="fa-solid fa-qrcode"></i> Scan QR Code
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main>
+        <section class="portal-hero premium-container">
+            <h1 class="reveal-on-scroll">Client Memories Portal</h1>
+            <p class="subtitle reveal-on-scroll">A personalized journey of your celebrations, preserved in luxury frames.</p>
+            <div class="reveal-on-scroll">
+                <button class="gold-button" onclick="loadPublicMemories()">
+                    <i class="fa-regular fa-images"></i> See All Public Memories
+                </button>
+            </div>
+
+            <!-- Public Galleries Container -->
+            <div id="public-galleries-section" style="display: none; margin-top: 60px;">
+                <div class="section-header">
+                    <span class="subtitle">Preserved Tales</span>
+                    <h2>Public Memories</h2>
+                </div>
+                <div class="profile-grid" id="public-profiles-grid">
+                    <!-- Dynamic client profiles card grid will inject here -->
+                </div>
+                <div id="no-profiles-message" style="display: none; padding: 40px; text-align: center; color: var(--text-muted); font-style: italic;">
+                    No public memories are currently published. Scan your personal QR code to unlock your private gateway.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- QR Scanner Modal Overlay -->
+    <div class="modal-overlay" id="scanner-modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3 class="font-cinzel" style="font-size: 16px; color: var(--gold-dark);"><i class="fa-solid fa-qrcode"></i> Scan Client QR Code</h3>
+                <button class="modal-close" onclick="closeScannerModal()">&times;</button>
+            </div>
+
+            <!-- Modal Welcome View: Choose method -->
+            <div id="modal-choices">
+                <p style="font-size: 13.5px; color: var(--text-muted); text-align: center; margin-bottom: 24px; line-height: 1.5;">
+                    Unlock your luxury gallery by scanning your printed client card QR code.
+                </p>
+                <div class="scanner-choices">
+                    <div class="scanner-choice-card" onclick="startCameraScanner()">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Scan via Webcam</span>
+                    </div>
+                    <div class="scanner-choice-card" onclick="showFileUploadScanner()">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span>Upload QR Image</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Camera Scan View -->
+            <div class="camera-container" id="camera-scanner-view">
+                <div id="qr-reader"></div>
+                <button class="gold-outline-button" onclick="backToChoices()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            </div>
+
+            <!-- Modal File Upload View -->
+            <div class="file-upload-container" id="file-scanner-view">
+                <div class="dropzone" id="qr-dropzone">
+                    <i class="fa-solid fa-cloud-arrow-up" style="font-size: 40px; color: var(--gold); margin-bottom: 12px; display: block;"></i>
+                    <p style="font-size: 14px; font-weight: 500; margin-bottom: 6px;">Drag & Drop QR Code Image</p>
+                    <p style="font-size: 12px; color: var(--text-muted);">or click to browse local files</p>
+                    <input type="file" id="qr-file-input" accept="image/*" style="display: none;">
+                </div>
+                <div style="text-align: center;">
+                    <button class="gold-outline-button" onclick="backToChoices()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="portal-footer">
+        <div class="premium-container">
+            <h3>Golpo Chobi</h3>
+            <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; color: var(--gold-light);">Frame Your Story, Cherish the Memory</p>
+            <div class="social-icons">
+                <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+            <p style="font-size: 12px; opacity: 0.6; margin-top: 30px;">&copy; 2026 Golpo Chobi Photography Studio. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Setup Scroll Reveal Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+
+        // Scanner Modal Control
+        const modal = document.getElementById('scanner-modal');
+        const choicesView = document.getElementById('modal-choices');
+        const cameraView = document.getElementById('camera-scanner-view');
+        const fileView = document.getElementById('file-scanner-view');
+        let html5QrcodeScanner = null;
+
+        function openScannerModal() {
+            modal.style.display = 'flex';
+            backToChoices();
+        }
+
+        function closeScannerModal() {
+            modal.style.display = 'none';
+            stopCamera();
+        }
+
+        function backToChoices() {
+            stopCamera();
+            choicesView.style.display = 'block';
+            cameraView.style.display = 'none';
+            fileView.style.display = 'none';
+        }
+
+        // Camera QR Scanner using html5-qrcode
+        function startCameraScanner() {
+            choicesView.style.display = 'none';
+            cameraView.style.display = 'flex';
+            fileView.style.display = 'none';
+
+            // Check if mobile or desktop for full-screen camera preferences
+            const isMobile = window.innerWidth <= 768;
+
+            html5QrcodeScanner = new Html5Qrcode("qr-reader");
+            const config = { 
+                fps: 10, 
+                qrbox: (width, height) => {
+                    const size = Math.min(width, height) * 0.7;
+                    return { width: size, height: size };
+                }
+            };
+
+            // Start webcam
+            html5QrcodeScanner.start(
+                { facingMode: "environment" }, 
+                config,
+                onQrCodeSuccess,
+                onQrCodeError
+            ).catch(err => {
+                console.error("Camera startup error:", err);
+                alert("Failed to access camera: " + err);
+                backToChoices();
+            });
+        }
+
+        function stopCamera() {
+            if (html5QrcodeScanner && html5QrcodeScanner.isScanning) {
+                html5QrcodeScanner.stop().then(() => {
+                    html5QrcodeScanner = null;
+                }).catch(err => console.error("Camera stop error:", err));
+            }
+        }
+
+        function onQrCodeSuccess(decodedText) {
+            // Process scanned URL
+            // Valid URLs look like: http://domain/memories/client-slug-12345
+            stopCamera();
+            closeScannerModal();
+            handleDecodedQR(decodedText);
+        }
+
+        function onQrCodeError(errorMessage) {
+            // Silence debugging errors
+        }
+
+        // File Drag & Drop Scanner
+        function showFileUploadScanner() {
+            choicesView.style.display = 'none';
+            cameraView.style.display = 'none';
+            fileView.style.display = 'block';
+
+            const dropzone = document.getElementById('qr-dropzone');
+            const fileInput = document.getElementById('qr-file-input');
+
+            // Setup click to open input
+            dropzone.onclick = () => fileInput.click();
+
+            // Drag and drop handlers
+            dropzone.ondragover = (e) => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            };
+
+            dropzone.ondragleave = () => {
+                dropzone.classList.remove('dragover');
+            };
+
+            dropzone.ondrop = (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                if (e.dataTransfer.files.length > 0) {
+                    processQRImageFile(e.dataTransfer.files[0]);
+                }
+            };
+
+            fileInput.onchange = () => {
+                if (fileInput.files.length > 0) {
+                    processQRImageFile(fileInput.files[0]);
+                }
+            };
+        }
+
+        function processQRImageFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    if (typeof jsQR === 'undefined') {
+                        alert("QR decoder library is still loading. Please wait a second and try again.");
+                        return;
+                    }
+
+                    // Pass 1: Try downscaled image to handle reflections, sensor noise and moiré patterns
+                    const maxDim = 800;
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+                    
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    try {
+                        const imageData = ctx.getImageData(0, 0, width, height);
+                        const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                            inversionAttempts: "dontInvert"
+                        });
+                        
+                        if (code && code.data) {
+                            closeScannerModal();
+                            handleDecodedQR(code.data);
+                        } else {
+                            // Pass 2: Fallback to full resolution in case the QR code is tiny or needs original detail
+                            const originalCanvas = document.createElement('canvas');
+                            originalCanvas.width = img.width;
+                            originalCanvas.height = img.height;
+                            const originalCtx = originalCanvas.getContext('2d');
+                            originalCtx.drawImage(img, 0, 0, img.width, img.height);
+                            
+                            const originalImageData = originalCtx.getImageData(0, 0, img.width, img.height);
+                            const originalCode = jsQR(originalImageData.data, originalImageData.width, originalImageData.height);
+                            
+                            if (originalCode && originalCode.data) {
+                                closeScannerModal();
+                                handleDecodedQR(originalCode.data);
+                            } else {
+                                alert("Could not detect any QR code in this image. Please make sure the image is clear and contains a valid Golpo Chobi QR.");
+                            }
+                        }
+                    } catch (err) {
+                        console.error("jsQR processing error:", err);
+                        alert("QR Code Scan Failed: " + err.message);
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Handle decoded URL
+        function handleDecodedQR(urlText) {
+            try {
+                // Try parsing the text as URL or relative path
+                let targetPath = "";
+                
+                if (urlText.startsWith('http://') || urlText.startsWith('https://')) {
+                    const parsedUrl = new URL(urlText);
+                    targetPath = parsedUrl.pathname;
+                } else if (urlText.startsWith('/memories/')) {
+                    targetPath = urlText;
+                } else {
+                    // Fallback, check if it contains "memories/"
+                    const idx = urlText.indexOf('/memories/');
+                    if (idx !== -1) {
+                        targetPath = urlText.substring(idx);
+                    } else {
+                        // Might just be clientID
+                        targetPath = '/memories/' + urlText;
+                    }
+                }
+
+                if (targetPath.startsWith('/memories/')) {
+                    window.location.href = targetPath;
+                } else {
+                    alert("Invalid QR Code content: " + urlText);
+                }
+            } catch (err) {
+                console.error("QR routing error:", err);
+                alert("Invalid QR format: " + urlText);
+            }
+        }
+
+        // Load Public Memories
+        async function loadPublicMemories() {
+            const publicSection = document.getElementById('public-galleries-section');
+            const grid = document.getElementById('public-profiles-grid');
+            const noMsg = document.getElementById('no-profiles-message');
+            
+            // Smoothly show sections
+            publicSection.style.display = 'block';
+            grid.innerHTML = '<div style="text-align: center; grid-column: 1/-1; padding: 40px; color: var(--gold-dark);"><i class="fa-solid fa-spinner fa-spin"></i> Retrieving public records...</div>';
+            
+            // Scroll to grid
+            publicSection.scrollIntoView({ behavior: 'smooth' });
+
+            try {
+                const res = await fetch('/api/client-profiles/public');
+                const profiles = await res.json();
+
+                if (!profiles || profiles.length === 0) {
+                    grid.innerHTML = '';
+                    noMsg.style.display = 'block';
+                    return;
+                }
+
+                noMsg.style.display = 'none';
+                
+                grid.innerHTML = profiles.map((p, idx) => {
+                    const dateStr = new Date(p.createdAt).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'long'
+                    });
+                    
+                    return `
+                        <div class="profile-card reveal-on-scroll" onclick="window.location.href='/memories/${p.clientId}'">
+                            <div class="profile-card-cover">
+                                <img src="${p.heroImage.url}" alt="${p.name}">
+                            </div>
+                            <div class="profile-card-info">
+                                <span class="profile-card-date">${dateStr}</span>
+                                <h3 class="profile-card-name">${p.name}</h3>
+                                <div style="display:flex; align-items:center; gap: 4px; font-size:11px; font-family:'Cinzel',serif; color:var(--gold-dark); margin-top: auto;">
+                                    <span>Enter Gallery</span> <i class="fa-solid fa-arrow-right"></i>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Observe new elements
+                document.querySelectorAll('#public-profiles-grid .reveal-on-scroll').forEach(el => {
+                    observer.observe(el);
+                    // Force reveal after scroll trigger sets up
+                    setTimeout(() => el.classList.add('revealed'), 100);
+                });
+
+            } catch (err) {
+                console.error("Failed to load public profiles:", err);
+                grid.innerHTML = '<div style="text-align: center; grid-column: 1/-1; padding: 40px; color: var(--danger);"><i class="fa-solid fa-circle-exclamation"></i> Error loading public galleries. Please try again.</div>';
+            }
+        }
+
+        // Auto-activate scanner if redirected with ?scan=true
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('scan') === 'true') {
+                setTimeout(() => {
+                    openScannerModal();
+                    // On mobile, auto-start camera scanner directly
+                    if (window.innerWidth <= 768) {
+                        startCameraScanner();
+                    }
+                }, 800);
+            }
+        });
+    </script>
+</body>
+</html>

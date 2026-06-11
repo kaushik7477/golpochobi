@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fasthand&family=Titan+One&display=swap" rel="stylesheet">
+    <title>web</title>
+    <script type="module" crossorigin src="/assets/index-WDDH-Rj1.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DAjEpbuI.css">
+    <style>
+      /* GOLPO PANEL - Scroll-Driven Moments Section Styles */
+      @import 'https://unpkg.com/open-props@1.6.14' layer(design-system.tokens);
+      @import 'https://unpkg.com/open-props@1.6.14/normalize.light.min.css' layer(design-system.normalize);
+      @import 'https://www.unpkg.com/layout-craft@0.1.1/dist/utilities.css' layer(design.utilities);
+
+      @layer base.normalize-overrides {
+        :root {
+          font-family: 'Inter', sans-serif;
+          --surface-1: black;
+          --surface-2: #ffffff;
+          --surface-3: #fffff4; /* Website Off-White Style */
+          --text-1: #333333;
+          --brand-1: #ff3366;
+          --brand-2: #ffcc00;
+          --nav-block-size: 2.5rem;
+          --moments-image-size: 80vw;
+          --moments-nav-offset: 60px;
+        }
+        @media (width >= 1024px) {
+          :root { --nav-block-size: 3rem; }
+        }
+        @media (width >= 500px) {
+          :root {
+            --moments-image-size: 400px;
+          }
+        }
+      }
+
+      #new-moments-section {
+        background-color: var(--surface-3) !important;
+        color: var(--text-1);
+        width: 100%;
+        position: relative;
+        overflow: clip;
+        padding-top: 5rem; /* Added space between video and Moments section */
+      }
+
+      /* Moments Title Section Style */
+      .moments-divider {
+        text-align: center;
+        margin-bottom: 2rem;
+        background-color: var(--surface-3);
+      }
+      .moments-divider img.flower-icon {
+        width: 180px; /* Increased size from 120px to 180px */
+        height: auto;
+        margin-bottom: -15px; /* Adjusted spacing for larger icon */
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .moments-title-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        position: relative;
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      .moments-line {
+        flex: 1;
+        height: 20px;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20" viewBox="0 0 100 20"><path d="M0 10 Q 12.5 0, 25 10 T 50 10 T 75 10 T 100 10" fill="none" stroke="%23EFBF04" stroke-width="2"/></svg>');
+        background-repeat: repeat-x;
+        background-size: 100px 20px;
+      }
+      /* Add small gold dots at the end of lines if needed */
+      .moments-title-container::before, .moments-title-container::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        background-color: #EFBF04;
+        border-radius: 50%;
+        position: absolute;
+        display: none; /* Hide for now, lines handle it */
+      }
+      .moments-text {
+        font-family: 'Fasthand', cursive !important;
+        font-size: 3rem; /* Slightly larger */
+        color: #333;
+        white-space: nowrap;
+        font-weight: bold !important; /* Made text bold */
+      }
+
+      #new-moments-section .Hero {
+        display: block;
+        position: relative;
+        background-color: var(--surface-3) !important;
+      }
+
+      @media (width >= 1024px) {
+        #new-moments-section .Hero {
+          display: grid;
+          grid-template-columns: 1.5fr 1fr;
+          gap: var(--size-10);
+        }
+      }
+
+      /* Image wrapper and visual stack */
+      #new-moments-section .Visual {
+        display: grid;
+        place-items: center;
+        z-index: 10;
+      }
+
+      #new-moments-section .Visual > * { grid-area: 1/1; }
+
+      #new-moments-section .Visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      #new-moments-section .Visual picture,
+      #new-moments-section .Content > * > div {
+        will-change: transform, opacity;
+      }
+
+      /* Desktop image layout */
+      @media (width >= 1024px) {
+        #new-moments-section .Visual {
+          position: sticky;
+          block-size: calc(100vh - var(--size-9));
+          inset-block-start: var(--size-9);
+          background: transparent !important;
+          inline-size: 100%;
+        }
+        #new-moments-section .Visual picture {
+          max-inline-size: 500px;
+          aspect-ratio: 1/1 !important;
+          border-radius: var(--radius-3);
+          overflow: hidden;
+        }
+      }
+
+      /* Mobile/tablet image & wrapper layout */
+      @media (width < 1024px) {
+        #new-moments-section .Hero {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          width: 100%;
+        }
+        #new-moments-section .Wrapper {
+          position: sticky;
+          top: var(--moments-nav-offset);
+          z-index: 10;
+          width: 100%;
+          background-color: var(--surface-3) !important;
+          display: flex;
+          justify-content: center;
+          padding: 1rem 0;
+        }
+        #new-moments-section .Visual {
+          position: relative;
+          width: var(--moments-image-size);
+          height: var(--moments-image-size);
+          aspect-ratio: 1/1 !important;
+          background-color: transparent !important;
+        }
+        #new-moments-section .Visual picture {
+          width: 100%;
+          height: 100%;
+          aspect-ratio: 1/1 !important;
+          border-radius: var(--radius-3);
+          overflow: hidden;
+        }
+      }
+
+      #new-moments-section .Content {
+        position: relative;
+        z-index: 5;
+        background-color: var(--surface-3) !important;
+      }
+
+      #new-moments-section .Content > * {
+        min-block-size: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* Desktop content layout */
+      @media (width >= 1024px) {
+        #new-moments-section .Content > * {
+          min-block-size: calc(100vh - var(--size-9));
+          justify-content: center;
+        }
+        #new-moments-section .Content > * > div {
+          position: static;
+          padding: 0;
+          text-align: left;
+          background: transparent !important;
+        }
+      }
+
+      /* Mobile/tablet content layout */
+      @media (width < 1024px) {
+        #new-moments-section .Content {
+          width: 100%;
+          margin-top: 1rem;
+        }
+        #new-moments-section .Content > * > div {
+          position: sticky;
+          top: calc(var(--moments-nav-offset) + var(--moments-image-size) + 1.5rem);
+          padding: 1rem 1.5rem;
+          width: 100%;
+          text-align: center;
+          background-color: var(--surface-3) !important;
+        }
+        #new-moments-section .SmallScreenContent {
+          display: none !important;
+        }
+      }
+
+      #new-moments-section h3 {
+        max-inline-size: 100%;
+        text-wrap: balance;
+        font-size: 2.2rem;
+        font-weight: var(--font-weight-7);
+        line-height: var(--font-lineheight-0);
+        padding-block-end: var(--size-2);
+      }
+
+      @media (width >= 1024px) {
+        #new-moments-section h3 {
+          font-size: 3.75rem;
+          max-inline-size: 13ch;
+        }
+      }
+
+      #new-moments-section .subhead {
+        color: var(--brand-1);
+        font-size: var(--font-size-4);
+        font-weight: var(--font-weight-6);
+        max-inline-size: 100%;
+        line-height: var(--font-lineheight-1);
+        text-wrap: pretty;
+        margin: 0 auto;
+      }
+
+      @media (width >= 1024px) {
+        #new-moments-section .subhead {
+          font-size: var(--font-size-6);
+          margin: 0;
+          max-inline-size: var(--size-content-1);
+        }
+      }
+
+      #new-moments-section p {
+        margin: 0.5rem auto 0;
+        max-inline-size: 100%;
+      }
+
+      @media (width >= 1024px) {
+        #new-moments-section p {
+          margin: 1rem 0 0;
+          max-inline-size: var(--size-content-2);
+        }
+      }
+
+      #new-moments-section .Content {
+        display: block;
+      }
+
+      @supports (animation-timeline: scroll()) {
+        #new-moments-section-body {
+          timeline-scope: --first-lockup, --second-lockup, --third-lockup;
+        }
+
+        @media (width >= 1024px) {
+          #new-moments-section picture {
+            inline-size: 400px;
+            transform-origin: bottom left;
+          }
+          #new-moments-section .FirstPic { animation: none; }
+          #new-moments-section .SecondPic {
+            animation: auto slide-out-rotate linear both;
+            animation-timeline: --third-lockup;
+          }
+          #new-moments-section .ThirdPic {
+            animation: auto slide-out-rotate linear forwards;
+            animation-timeline: --second-lockup;
+          }
+        }
+
+        #new-moments-section .FirstLockup { view-timeline-name: --first-lockup; }
+        #new-moments-section .SecondLockup { view-timeline-name: --second-lockup; }
+        #new-moments-section .ThirdLockup { view-timeline-name: --third-lockup; }
+
+        @keyframes slide-out-rotate {
+          50%, 100% { transform: translate(-50%, 50%) rotate(-50deg); opacity: 0; }
+        }
+
+        #new-moments-section .pagination {
+          display: none !important;
+        }
+      }
+
+      /* Match Website Font Style */
+      #new-moments-section h3, #new-moments-section .FirstStory, #new-moments-section .SecondStory, #new-moments-section .ThirdStory {
+        font-family: 'Fasthand', cursive !important;
+        color: #333;
+      }
+
+      /* Custom Welcome Gallery overrides */
+      .custom-gallery {
+        position: relative;
+        overflow: visible;
+      }
+      .custom-slider-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .custom-slide {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transform: scale(0.96) rotate(-0.5deg);
+        transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        pointer-events: none;
+        z-index: 1;
+      }
+      .custom-slide.active {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+        pointer-events: auto;
+        z-index: 2;
+      }
+      .custom-slider-dots {
+        position: absolute;
+        bottom: -25px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+        z-index: 35;
+      }
+      .custom-slider-dots .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.3s ease;
+      }
+      .custom-slider-dots .dot.active {
+        background-color: #EFBF04;
+        transform: scale(1.2);
+      }
+      .custom-gallery .frame-inner {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        box-sizing: border-box;
+        border-radius: 14px;
+        background-image: url(/media/flower%20png/frame.png);
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .custom-gallery .frame-inner img {
+        width: calc(100% - 32px);
+        height: calc(100% - 32px);
+        object-fit: cover;
+        border-radius: 6px;
+        display: block;
+      }
+
+      /* Make welcome section flower ornaments visible on mobile/tablet */
+      @media (max-width: 980px) {
+        .custom-gallery .frame-ornament {
+          display: block !important;
+          z-index: 30 !important;
+          pointer-events: none !important;
+        }
+        .custom-gallery .frame-orn-top {
+          top: -15px !important;
+          right: -15px !important;
+          width: 75px !important;
+          transform: rotate(-8deg) !important;
+        }
+        .custom-gallery .frame-orn-bottom {
+          bottom: -15px !important;
+          left: -15px !important;
+          width: 90px !important;
+          transform: rotate(6deg) !important;
+        }
+      }
+
+      /* Make the navbar height exactly 50px on desktop and 45px on mobile */
+      .navbar {
+        height: 50px !important;
+        padding: 0 1.5rem !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      .central-logo {
+        display: flex !important;
+        align-items: center !important;
+        height: 100% !important;
+      }
+      .central-logo img {
+        height: 32px !important; /* Logo fits perfectly in 50px */
+        width: auto !important;
+      }
+      .nav-links {
+        display: flex !important;
+        align-items: center !important;
+        height: 100% !important;
+      }
+      .nav-links a {
+        font-size: 0.85rem !important;
+        font-weight: 700 !important;
+      }
+      @media (max-width: 767px) {
+        .navbar {
+          height: 60px !important; /* Taller navbar on mobile for a bold logo */
+          padding: 0 1rem !important;
+        }
+        .central-logo img {
+          height: 48px !important; /* Very prominent logo size on mobile */
+        }
+      }
+
+      /* Mobile Menu Button & Drawer Overlay */
+      .mobile-menu-btn {
+        display: none;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 22px;
+        height: 14px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        z-index: 10001;
+        outline: none;
+        align-self: center;
+        margin-right: 12px !important; /* Shift left from the edge */
+      }
+      .mobile-menu-btn .line {
+        width: 100%;
+        height: 2px;
+        background-color: black !important; /* Pure black lines */
+        border-radius: 2px;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+      }
+      .mobile-menu-btn.active .line:nth-child(1) {
+        transform: translateY(6px) rotate(45deg);
+      }
+      .mobile-menu-btn.active .line:nth-child(2) {
+        opacity: 0;
+      }
+      .mobile-menu-btn.active .line:nth-child(3) {
+        transform: translateY(-6px) rotate(-45deg);
+      }
+
+      .mobile-menu-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: 100vh;
+        background: rgba(255, 255, 244, 0.98); /* Surface-3 Off-white color */
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        transform: translateX(100%);
+        transition: transform 0.5s cubic-bezier(0.77, 0.2, 0.05, 1.0);
+      }
+      .mobile-menu-drawer.active {
+        transform: translateX(0);
+      }
+      .mobile-menu-drawer .mobile-menu-close-btn {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 2.2rem;
+        color: #333;
+        cursor: pointer;
+        line-height: 1;
+        z-index: 10002;
+      }
+      .mobile-menu-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.8rem;
+      }
+      .mobile-menu-links a {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #333;
+        text-decoration: none;
+        letter-spacing: 2px;
+        transition: color 0.3s ease, transform 0.3s ease;
+        display: inline-block;
+      }
+      .mobile-menu-links a:hover {
+        color: #EFBF04;
+        transform: scale(1.05);
+      }
+
+      @media (max-width: 767px) {
+        .mobile-menu-btn {
+          display: flex !important;
+        }
+      }
+
+
+    </style>
+    <script>
+      // GOLPO PANEL - Live Media Sync Script
+      (function() {
+        let welcomeImageSyncedUrl = null;
+
+        async function syncMedia() {
+          try {
+            const res = await fetch('/api/media/all');
+            const mediaList = await res.json();
+            if (!mediaList || mediaList.length === 0) return;
+
+            // 1. Sync Hero Video
+            const heroVideoData = mediaList.find(m => m.section === 'hero_video');
+            if (heroVideoData) {
+              const videoTags = document.querySelectorAll('video');
+              videoTags.forEach(v => {
+                if (v.autoplay || v.loop) v.src = heroVideoData.url;
+              });
+            }
+
+            // 2. Sync NEW Moments Section
+            const moments = mediaList.filter(m => m.section === 'moments');
+            if (moments.length > 0) {
+              const firstPic = document.querySelector('#new-moments-section .FirstPic img');
+              const secondPic = document.querySelector('#new-moments-section .SecondPic img');
+              const thirdPic = document.querySelector('#new-moments-section .ThirdPic img');
+
+              moments.forEach(m => {
+                if (m.place === 'place1' && firstPic) firstPic.src = m.url;
+                if (m.place === 'place2' && secondPic) secondPic.src = m.url;
+                if (m.place === 'place3' && thirdPic) thirdPic.src = m.url;
+              });
+            }
+
+            // 3. Sync Welcome & Packages
+            const welcome = mediaList.find(m => m.section === 'welcome');
+            if (welcome) {
+              welcomeImageSyncedUrl = welcome.url;
+              const customWelcomeImg = document.querySelector('#about2 .custom-slide:first-child img');
+              if (customWelcomeImg) {
+                customWelcomeImg.src = welcome.url;
+              }
+              const welcomeImg = document.querySelector('img[alt*="welcome"]');
+              if (welcomeImg) welcomeImg.src = welcome.url;
+            }
+
+            const packages = mediaList.find(m => m.section === 'packages');
+            if (packages) {
+              const packageImg = document.querySelector('img[alt*="package"]');
+              if (packageImg) packageImg.src = packages.url;
+            }
+
+          } catch (e) {
+            console.error("Media sync error:", e);
+          }
+        }
+
+        let cachedMomentsElements = null;
+        let isScrollFramePending = false;
+
+        function cacheMomentsElements() { 
+          const section = document.getElementById('new-moments-section');
+          if (!section) {
+            cachedMomentsElements = null;
+            return;
+          }
+          cachedMomentsElements = {
+            section,
+            firstPic: section.querySelector('.FirstPic'),
+            secondPic: section.querySelector('.SecondPic'),
+            thirdPic: section.querySelector('.ThirdPic'),
+            firstText: section.querySelector('.FirstLockup > div'),
+            secondText: section.querySelector('.SecondLockup > div'),
+            thirdText: section.querySelector('.ThirdLockup > div'),
+            secondLockup: section.querySelector('.SecondLockup'),
+            thirdLockup: section.querySelector('.ThirdLockup')
+          };
+        }
+
+        function onScrollRequestFrame() {
+          if (!isScrollFramePending) {
+            requestAnimationFrame(() => {
+              handleMobileScroll();
+              isScrollFramePending = false;
+            });
+            isScrollFramePending = true;
+          }
+        }
+
+        function handleMobileScroll() {
+          if (window.innerWidth >= 1024) {
+            // Restore desktop defaults if screen size changed
+            if (cachedMomentsElements) {
+              const { firstPic, secondPic, thirdPic, firstText, secondText, thirdText } = cachedMomentsElements;
+              [firstPic, secondPic, thirdPic, firstText, secondText, thirdText].forEach(el => {
+                if (el) {
+                  el.style.transform = '';
+                  el.style.opacity = '';
+                }
+              });
+            }
+            return;
+          }
+
+          if (!cachedMomentsElements) {
+            cacheMomentsElements();
+          }
+          if (!cachedMomentsElements) return;
+
+          const {
+            firstPic, secondPic, thirdPic,
+            firstText, secondText, thirdText,
+            secondLockup, thirdLockup
+          } = cachedMomentsElements;
+
+          if (!secondLockup || !thirdLockup) return;
+
+          const secondRect = secondLockup.getBoundingClientRect();
+          const thirdRect = thirdLockup.getBoundingClientRect();
+          const viewportHeight = window.innerHeight;
+
+          // Calculate sticky offsets dynamically based on screen width
+          const widthVal = window.innerWidth;
+          const imageSize = Math.min(widthVal * 0.8, 400);
+          const navOffset = 60; // Matching navbar height
+          const stickyThreshold = navOffset + imageSize + 24; // top position of text
+
+          // p1 progress (Story 1 -> Story 2)
+          let p1 = 0;
+          if (secondRect.top < viewportHeight) {
+            p1 = (viewportHeight - secondRect.top) / (viewportHeight - stickyThreshold);
+            p1 = Math.max(0, Math.min(1, p1));
+          }
+
+          // p2 progress (Story 2 -> Story 3)
+          let p2 = 0;
+          if (thirdRect.top < viewportHeight) {
+            p2 = (viewportHeight - thirdRect.top) / (viewportHeight - stickyThreshold);
+            p2 = Math.max(0, Math.min(1, p2));
+          }
+
+          // Apply transitions to images (top image is ThirdPic, middle is SecondPic, bottom is FirstPic)
+          if (thirdPic) {
+            const tx = p1 * -150;
+            const rot = p1 * -20;
+            const op = 1 - p1;
+            thirdPic.style.transform = `translateX(${tx}%) rotate(${rot}deg)`;
+            thirdPic.style.opacity = op;
+          }
+
+          if (secondPic) {
+            const tx = p2 * -150;
+            const rot = p2 * -20;
+            const op = 1 - p2;
+            secondPic.style.transform = `translateX(${tx}%) rotate(${rot}deg)`;
+            secondPic.style.opacity = op;
+          }
+
+          if (firstPic) {
+            firstPic.style.transform = 'none';
+            firstPic.style.opacity = '1';
+          }
+
+          // Apply transitions to texts
+          if (firstText) {
+            const tx = p1 * -100;
+            const op = 1 - p1;
+            firstText.style.transform = `translateX(${tx}%)`;
+            firstText.style.opacity = op;
+          }
+
+          if (secondText) {
+            if (p2 > 0) {
+              const tx = p2 * -100;
+              const op = 1 - p2;
+              secondText.style.transform = `translateX(${tx}%)`;
+              secondText.style.opacity = op;
+            } else {
+              const tx = (1 - p1) * 100;
+              const op = p1;
+              secondText.style.transform = `translateX(${tx}%)`;
+              secondText.style.opacity = op;
+            }
+          }
+
+          if (thirdText) {
+            const tx = (1 - p2) * 100;
+            const op = p2;
+            thirdText.style.transform = `translateX(${tx}%)`;
+            thirdText.style.opacity = op;
+          }
+        }
+
+        function replaceMomentsSection() {
+          // Find the existing Moments section (it has "Moments" text)
+          const allElements = Array.from(document.querySelectorAll('*'));
+          const momentsHeader = allElements.find(el => el.textContent === 'Moments' && (el.tagName === 'H2' || el.tagName === 'H3' || el.tagName === 'DIV'));
+          
+          if (momentsHeader && !document.getElementById('new-moments-section')) {
+            const oldSection = momentsHeader.closest('section') || momentsHeader.parentElement;
+            
+            const newHTML = `
+              <div id="new-moments-section">
+                <!-- New Title Section with Flower and Wavy Lines -->
+                <div class="moments-divider">
+                  <img src="/media/flower png/flower5.png" class="flower-icon" alt="flower">
+                  <div class="moments-title-container">
+                    <div class="moments-line"></div>
+                    <span class="moments-text">Moments</span>
+                    <div class="moments-line"></div>
+                  </div>
+                </div>
+
+                <main class="inline content-full">
+                  <section class="Hero inline gap-2">
+                    <div class="Wrapper block content-3">
+                      <div class="Visual block-center-center">
+                        <picture class="FirstPic"><img src="/media/front/12.jpg" alt="Stories Unveiled" /></picture>
+                        <picture class="SecondPic"><img src="/media/front/08.jpg" alt="Celebrating Life Together" /></picture>
+                        <picture class="ThirdPic"><img src="/media/soumen%20&%20disha/TBP02711.jpg" alt="The Art of Giving" /></picture>
+                      </div>
+                    </div>
+                    <div class="Content block">
+                      <div id="StoriesUnveiled" class="FirstLockup block-center-start">
+                        <div class="block gap-3">
+                          <h3>Stories Unveiled</h3>
+                          <div class="subhead">Capture the essence of family celebration.</div>
+                          <p>Share the moments that weave your family tale.</p>
+                        </div>
+                      </div>
+                      <div id="CelebratingLifeTogether" class="SecondLockup block-center-start">
+                        <div class="block gap-3">
+                          <h3>Celebrating Life Together</h3>
+                          <div class="subhead">Embrace the significance of shared joy.</div>
+                          <p>In every celebration, find the heartwarming stories.</p>
+                        </div>
+                      </div>
+                      <div id="TheArtofGiving" class="ThirdLockup block-center-start">
+                        <div class="block gap-3">
+                          <h3>The Art of Giving</h3>
+                          <div class="subhead">Explore the stories within each present.</div>
+                          <p>Every gift is a chapter in your family's narrative.</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="SmallScreenContent block-center-center">
+                       <p class="FirstStory">The Art of Giving</p>
+                       <p class="SecondStory">Celebrating Life Together</p>
+                       <p class="ThirdStory">Stories Unveiled</p>
+                     </div>
+                   </section>
+                   <div class="pagination block-center-center content-full">
+                     <div class="inline gap-3">
+                       <a href="#StoriesUnveiled"></a>
+                       <a href="#CelebratingLifeTogether"></a>
+                       <a href="#TheArtofGiving"></a>
+                     </div>
+                   </div>
+                 </main>
+               </div>
+             `;
+            
+            oldSection.innerHTML = newHTML;
+            document.body.id = 'new-moments-section-body';
+            syncMedia();
+
+            // Cache elements
+            cacheMomentsElements();
+
+            // Attach mobile scroll listener with passive flag
+            if (!window.isMomentsScrollListenerAttached) {
+              window.addEventListener('scroll', onScrollRequestFrame, { passive: true });
+              window.addEventListener('resize', () => {
+                cacheMomentsElements();
+                onScrollRequestFrame();
+              }, { passive: true });
+              window.isMomentsScrollListenerAttached = true;
+            }
+            onScrollRequestFrame();
+          }
+        }
+
+        function replaceWelcomeSection() {
+          const oldSection = document.getElementById('about2');
+          if (oldSection && !document.getElementById('custom-about2-gallery')) {
+            // Extract images
+            const originalImgs = Array.from(oldSection.querySelectorAll('.frame img'));
+            let imageUrls = originalImgs.map(img => img.src).filter(Boolean);
+            if (imageUrls.length === 0) {
+              imageUrls = [
+                "/media/front/03.jpg",
+                "/media/post wedding/19.jpg",
+                "/media/babay/ARI03846.jpg"
+              ];
+            }
+
+            // Extract headline and paragraphs
+            const headlineEl = oldSection.querySelector('.about-copy h3');
+            const headlineHtml = headlineEl ? headlineEl.innerHTML : "Framing Your Stories, Preserving Your Hearts";
+            
+            const paragraphs = Array.from(oldSection.querySelectorAll('.about-copy p'));
+            const paragraphsHtml = paragraphs.map(p => `<p>${p.innerHTML}</p>`).join('');
+
+            // Create new HTML
+            const newHTML = `
+              <div class="about-extended-container" id="custom-about2-gallery-wrapper">
+                <div class="about-heading">
+                  <img src="/media/flower png/flower7.png" alt="decor" class="projects-decor-img">
+                  <div class="projects-title-row">
+                    <span class="golden-line left" aria-hidden="true"></span>
+                    <h2 class="about-welcome">wellcome in my website</h2>
+                    <span class="golden-line right" aria-hidden="true"></span>
+                  </div>
+                </div>
+                <div class="about-extended-body">
+                  <div class="about-gallery custom-gallery" id="custom-about2-gallery" aria-hidden="false">
+                    <div class="custom-slider-container">
+                      ${imageUrls.map((url, idx) => `
+                        <div class="custom-slide ${idx === 0 ? 'active' : ''}">
+                          <div class="frame-inner">
+                            <img src="${url}" class="welcome-slide-img" alt="about-${idx}">
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <img src="/media/flower png/flower2.png" class="frame-ornament frame-orn-top" id="frame-img">
+                    <img src="/media/flower png/flower5.png" class="frame-ornament frame-orn-bottom" id="frame-img">
+                    <div class="custom-slider-dots">
+                      ${imageUrls.map((_, idx) => `
+                        <span class="dot ${idx === 0 ? 'active' : ''}" data-slide="${idx}"></span>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="about-copy">
+                    <div class="headline-with-orn">
+                      <img src="/media/flower png/fly3.png" alt="headline decor" class="headline-orn" id="headline-img">
+                      <h3>${headlineHtml}</h3>
+                    </div>
+                    ${paragraphsHtml || `
+                      <p>At Golpo Chobi, we believe that your most precious milestones deserve nothing less than cinematic perfection. Specializing in luxury wedding, anniversary, and event photography, we focus on the authentic details that make your celebrations unique. From the subtle glances to the grand celebrations, our dedicated team brings a premium, professional touch to capturing your memories. Step inside, look around, and let us frame your beautiful moments forever.</p>
+                    `}
+                  </div>
+                </div>
+              </div>
+            `;
+
+            // Replace inner content
+            oldSection.innerHTML = newHTML;
+
+            // Initialize slider logic
+            initWelcomeSlider(oldSection);
+            
+            // Sync welcome image if already loaded
+            if (welcomeImageSyncedUrl) {
+              const customWelcomeImg = oldSection.querySelector('.custom-slide:first-child img');
+              if (customWelcomeImg) {
+                customWelcomeImg.src = welcomeImageSyncedUrl;
+              }
+            }
+          }
+        }
+
+        function initWelcomeSlider(sectionEl) {
+          const slides = sectionEl.querySelectorAll('.custom-slide');
+          const dots = sectionEl.querySelectorAll('.custom-slider-dots .dot');
+          const gallery = sectionEl.querySelector('.custom-gallery');
+          if (slides.length === 0) return;
+
+          let currentIndex = 0;
+          let slideInterval;
+
+          function showSlide(index) {
+            slides[currentIndex].classList.remove('active');
+            if (dots[currentIndex]) dots[currentIndex].classList.remove('active');
+
+            currentIndex = (index + slides.length) % slides.length;
+
+            slides[currentIndex].classList.add('active');
+            if (dots[currentIndex]) dots[currentIndex].classList.add('active');
+          }
+
+          function nextSlide() {
+            showSlide(currentIndex + 1);
+          }
+
+          function startAutoplay() {
+            stopAutoplay();
+            slideInterval = setInterval(nextSlide, 3000);
+          }
+
+          function stopAutoplay() {
+            if (slideInterval) clearInterval(slideInterval);
+          }
+
+          // Start Autoplay
+          startAutoplay();
+
+          // Dots interaction
+          dots.forEach((dot, idx) => {
+            dot.addEventListener('click', () => {
+              showSlide(idx);
+              startAutoplay();
+            });
+          });
+
+          // Touch/Swipe Gestures
+          let startX = 0;
+          let startY = 0;
+          let diffX = 0;
+          let diffY = 0;
+
+          gallery.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            stopAutoplay();
+          }, { passive: true });
+
+          gallery.addEventListener('touchmove', (e) => {
+            if (startX === 0) return;
+            diffX = e.touches[0].clientX - startX;
+            diffY = e.touches[0].clientY - startY;
+          }, { passive: true });
+
+          gallery.addEventListener('touchend', () => {
+            if (startX === 0) return;
+            
+            if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
+              if (diffX > 0) {
+                showSlide(currentIndex - 1);
+              } else {
+                showSlide(currentIndex + 1);
+              }
+            }
+
+            startX = 0;
+            startY = 0;
+            diffX = 0;
+            diffY = 0;
+            startAutoplay();
+          });
+        }
+
+        function setupMobileMenu() {
+          const navbar = document.querySelector('.navbar');
+          if (navbar && !document.querySelector('.mobile-menu-btn')) {
+            // Create hamburger button
+            const btn = document.createElement('button');
+            btn.className = 'mobile-menu-btn';
+            btn.setAttribute('aria-label', 'Open menu');
+            btn.innerHTML = `
+              <span class="line"></span>
+              <span class="line"></span>
+              <span class="line"></span>
+            `;
+            navbar.appendChild(btn);
+
+            // Create drawer container if it doesn't exist
+            let drawer = document.getElementById('mobileMenuDrawer');
+            if (!drawer) {
+              drawer = document.createElement('div');
+              drawer.id = 'mobileMenuDrawer';
+              drawer.className = 'mobile-menu-drawer';
+              drawer.innerHTML = `
+                <div class="mobile-menu-close-btn">&times;</div>
+                <ul class="mobile-menu-links">
+                  <li><a href="#home">HOME</a></li>
+                  <li><a href="#projects">MOMENTS</a></li>
+                  <li><a href="#about2">ABOUT</a></li>
+                  <li><a href="#packages">PACKAGES</a></li>
+                  <li><a href="#team">TEAM</a></li>
+                  <li><a href="#contact">CONTACT</a></li>
+                </ul>
+              `;
+              document.body.appendChild(drawer);
+            }
+
+            // Bind events
+            const closeBtn = drawer.querySelector('.mobile-menu-close-btn');
+            const links = drawer.querySelectorAll('.mobile-menu-links a');
+
+            function toggleMenu() {
+              btn.classList.toggle('active');
+              drawer.classList.toggle('active');
+              document.body.style.overflow = drawer.classList.contains('active') ? 'hidden' : '';
+            }
+
+            btn.addEventListener('click', toggleMenu);
+            closeBtn.addEventListener('click', toggleMenu);
+
+            links.forEach(link => {
+              link.addEventListener('click', () => {
+                toggleMenu();
+              });
+            });
+          }
+        }
+
+        function setupNavbarLinks() {
+          // Inject Font Awesome for scanner icon if not present
+          if (!document.querySelector('link[href*="font-awesome"]')) {
+            const fa = document.createElement('link');
+            fa.rel = 'stylesheet';
+            fa.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
+            document.head.appendChild(fa);
+          }
+
+          // 1. Desktop Nav Link: Place in the right-side links group (last .nav-links container)
+          const navLinks = document.querySelectorAll('.nav-links');
+          if (navLinks.length > 0 && !document.querySelector('.qr-scan-nav-link')) {
+            const targetNav = navLinks[navLinks.length - 1]; // Select the last one (right menu)
+            
+            const qrLink = document.createElement('a');
+            qrLink.className = 'qr-scan-nav-link';
+            qrLink.href = '/memories-portal';
+            qrLink.innerHTML = `<i class="fa-solid fa-qrcode" style="margin-right: 6px; font-size: 0.9rem; vertical-align: middle;"></i><span style="vertical-align: middle;">QR SCAN</span>`;
+            
+            // Style matching original header links
+            qrLink.style.marginLeft = '1.5rem';
+            qrLink.style.color = '#333';
+            qrLink.style.textDecoration = 'none';
+            qrLink.style.fontSize = '0.85rem';
+            qrLink.style.fontWeight = '700';
+            qrLink.style.letterSpacing = '1.5px';
+            qrLink.style.transition = 'color 0.3s';
+            qrLink.style.display = 'inline-flex';
+            qrLink.style.alignItems = 'center';
+            qrLink.onmouseover = () => qrLink.style.color = '#EFBF04';
+            qrLink.onmouseout = () => qrLink.style.color = '#333';
+            targetNav.appendChild(qrLink);
+          }
+
+          // 2. Mobile Drawer Nav Link: Show inside the 3-line menu drawer with the QR logo next to it
+          const mobileLinks = document.querySelector('.mobile-menu-links');
+          if (mobileLinks && !document.getElementById('mobile-qr-scan-link')) {
+            const li = document.createElement('li');
+            li.id = 'mobile-qr-scan-link';
+            li.innerHTML = `<a href="/memories-portal"><i class="fa-solid fa-qrcode" style="margin-right: 8px;"></i>QR SCAN</a>`;
+            mobileLinks.appendChild(li);
+          }
+
+          // 3. Remove mobile navbar scanner button if it exists (only show it in the drawer)
+          const existingMobileScanner = document.querySelector('.mobile-scanner-btn');
+          if (existingMobileScanner) {
+            existingMobileScanner.remove();
+          }
+        }
+
+        window.addEventListener('load', () => {
+          setTimeout(() => {
+            replaceMomentsSection();
+            replaceWelcomeSection();
+            setupMobileMenu();
+            setupNavbarLinks();
+          }, 1500);
+          
+          const observer = new MutationObserver(() => {
+            replaceMomentsSection();
+            replaceWelcomeSection();
+            setupMobileMenu();
+            setupNavbarLinks();
+            syncMedia();
+          });
+          observer.observe(document.body, { childList: true, subtree: true });
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
