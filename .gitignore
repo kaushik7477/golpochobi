@@ -11,6 +11,8 @@ web_modules/
 .env.production.local
 .env.backup
 .env.*
+!.env.example
+
 
 # Logs
 logs
